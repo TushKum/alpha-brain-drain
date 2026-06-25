@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "alpha-brain-drain-terminal",
+      "runtimeExecutable": "alpha-brain-drain-terminal/.venv/bin/uvicorn",
+      "runtimeArgs": [
+        "app.main:app",
+        "--reload",
+        "--app-dir",
+        "alpha-brain-drain-terminal",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "brain-drain-terminal-ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "alpha-brain-drain-terminal/frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5180
+    }
+  ]
+}

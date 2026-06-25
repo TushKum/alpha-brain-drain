@@ -1,0 +1,36 @@
+# Production-shaped local stack: Postgres + the API (auto-migrated on boot).
+#
+#   docker compose up --build
+#   docker compose exec api python -m app.seed     # optional: load demo data
+#
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: braindrain
+      POSTGRES_PASSWORD: braindrain
+      POSTGRES_DB: braindrain
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U braindrain"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://braindrain:braindrain@db:5432/braindrain
+      API_KEYS: ${API_KEYS:-dev-key-please-change}
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

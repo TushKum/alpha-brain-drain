@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alpha Brain-Drain Terminal — API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070809; --panel-top:#16191f; --panel-bot:#0d0f13; --hair:rgba(214,178,102,.16);
+    --gold:#d6b266; --gold-br:#f3dd9b; --crimson:#e2314c; --crimson-br:#ff5066;
+    --ink:#ece8df; --ink-2:#b9bcc2; --ink-3:#7c828c; --ink-4:#565b63; --ok:#4fae8b;
+    --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif; --disp:'Fraunces',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:
+      radial-gradient(120% 90% at 18% -8%, rgba(214,178,102,.07), transparent 55%),
+      radial-gradient(120% 100% at 92% 8%, rgba(226,49,76,.06), transparent 50%),
+      linear-gradient(180deg,#090b0d,#060708);
+    color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 28px 70px;}
+  .gold{background:linear-gradient(135deg,#f6e4ab,#d6b266 40%,#b48f43 65%,#7c5e26);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .crim{background:linear-gradient(135deg,#ff6076,#e2314c 50%,#a8182f);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-4);}
+  header{display:flex;align-items:center;gap:16px;padding-bottom:26px;border-bottom:1px solid var(--hair);}
+  .seal{width:54px;height:54px;flex:none;filter:drop-shadow(0 2px 6px rgba(214,178,102,.25));}
+  h1{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:.01em;margin:0;line-height:1.05;}
+  .sub{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-3);margin-top:6px;}
+  .status{margin-left:auto;text-align:right;}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--ok);}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(79,174,139,.6);animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(79,174,139,.5)}70%{box-shadow:0 0 0 8px rgba(79,174,139,0)}100%{box-shadow:0 0 0 0 rgba(79,174,139,0)}}
+  .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:6px;}
+  .lead{font-family:var(--disp);font-weight:500;font-size:21px;line-height:1.45;color:var(--ink-2);margin:30px 0 28px;max-width:62ch;}
+  .lead b{color:var(--ink);font-weight:600;}
+  .links{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+       padding:12px 18px;border-radius:9px;border:1px solid var(--hair);color:var(--ink);background:linear-gradient(180deg,var(--panel-top),var(--panel-bot));transition:.18s;}
+  .btn:hover{border-color:rgba(214,178,102,.4);transform:translateY(-1px);}
+  .btn.primary{background:linear-gradient(135deg,#f6e4ab,#d6b266 40%,#b48f43 70%,#7c5e26);color:#1a1306;border:none;font-weight:700;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .panel{border-radius:15px;background:linear-gradient(180deg,var(--panel-top),var(--panel-bot));border:1px solid var(--hair);padding:20px 22px;
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 44px -22px rgba(0,0,0,.9);position:relative;overflow:hidden;}
+  .panel::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(214,178,102,.34) 25%,transparent 65%);}
+  .panel h2{font-family:var(--disp);font-weight:600;font-size:16px;margin:0 0 4px;}
+  .panel .ps{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-4);margin-bottom:16px;}
+  .co{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair);text-decoration:none;color:inherit;}
+  .co:last-child{border-bottom:none;}
+  .co:hover .tk{color:var(--gold-br);}
+  .tk{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.08em;min-width:62px;transition:.15s;}
+  .co .c{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:auto;}
+  .tag{font-family:var(--mono);font-size:8px;letter-spacing:.12em;padding:1px 6px;border-radius:4px;border:1px solid var(--ink-4);color:var(--ink-3);}
+  .tag.real{color:var(--ok);border-color:rgba(79,174,139,.4);}
+  .ep{font-family:var(--mono);font-size:11.5px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);color:var(--ink-2);display:flex;gap:10px;align-items:center;}
+  .ep:last-child{border-bottom:none;}
+  .verb{font-weight:700;min-width:46px;font-size:10px;letter-spacing:.06em;}
+  .v-get{color:var(--ok);} .v-post{color:var(--gold);} .v-del{color:var(--crimson-br);}
+  .ep .lock{margin-left:auto;font-size:9px;color:var(--ink-4);letter-spacing:.1em;}
+  .full{grid-column:1/-1;}
+  footer{margin-top:34px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);text-align:center;}
+  .muted{color:var(--ink-4);font-style:italic;font-family:var(--sans);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6e4ab"/><stop offset=".5" stop-color="#d6b266"/><stop offset="1" stop-color="#7c5e26"/>
+      </linearGradient></defs>
+      <polygon points="50,4 88,26 88,74 50,96 12,74 12,26" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+      <path d="M38 68 L50 32 L62 68 M43 56 L57 56" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>ALPHA <span class="gold">BRAIN-DRAIN</span> TERMINAL</h1>
+      <div class="sub">Backend API · Strategic Talent Intelligence</div>
+    </div>
+    <div class="status">
+      <span class="badge"><span class="dot"></span> <span id="st">CONNECTING…</span></span>
+      <div class="meta" id="ver">—</div>
+    </div>
+  </header>
+
+  <p class="lead">
+    The talent-intelligence engine is <b>online</b>. It scores a company's
+    <b>brain-drain vulnerability</b> from persisted attrition &amp; sentiment data —
+    ingested, never fabricated. Explore it below, or open the
+    <b>interactive docs</b>.
+  </p>
+
+  <div class="links">
+    <a class="btn primary" href="/docs">⚡ Interactive API Docs</a>
+    <a class="btn" href="/redoc">ReDoc Reference</a>
+    <a class="btn" href="http://localhost:5180" target="_blank">🖥 War-Room Dashboard</a>
+    <a class="btn" href="/api/v1/health">Health JSON</a>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Tracked Companies</h2>
+      <div class="ps">Click a target to run its analysis</div>
+      <div id="cos"><span class="muted">Loading…</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>Endpoints</h2>
+      <div class="ps">Reads public · writes need X-API-Key</div>
+      <div class="ep"><span class="verb v-get">GET</span> /api/v1/analyze/{ticker}</div>
+      <div class="ep"><span class="verb v-get">GET</span> /api/v1/historical/{ticker}</div>
+      <div class="ep"><span class="verb v-get">GET</span> /api/v1/companies</div>
+      <div class="ep"><span class="verb v-post">POST</span> /api/v1/import <span class="lock">🔒 KEY</span></div>
+      <div class="ep"><span class="verb v-post">POST</span> /api/v1/companies/{t}/reviews <span class="lock">🔒 KEY</span></div>
+      <div class="ep"><span class="verb v-del">DEL</span> /api/v1/companies/{ticker} <span class="lock">🔒 KEY</span></div>
+    </div>
+  </div>
+
+  <footer>Confidential · MBB &amp; PE Eyes Only · Synthetic demo data flagged</footer>
+</div>
+
+<script>
+  const PREFIX = "/api/v1";
+  fetch(PREFIX + "/health").then(r => r.json()).then(h => {
+    document.getElementById("st").textContent = "API ONLINE";
+    document.getElementById("ver").textContent = "v" + h.version + " · NLP: " + h.nlp_backend;
+  }).catch(() => { document.getElementById("st").textContent = "OFFLINE"; });
+
+  fetch(PREFIX + "/companies").then(r => r.json()).then(list => {
+    const el = document.getElementById("cos");
+    if (!list.length) { el.innerHTML = '<span class="muted">No companies yet — run <code>python -m app.seed</code>.</span>'; return; }
+    el.innerHTML = list.map(c => `
+      <a class="co" href="${PREFIX}/analyze/${c.ticker}">
+        <span class="tk gold">${c.ticker}</span>
+        <span class="tag ${c.is_synthetic ? '' : 'real'}">${c.is_synthetic ? 'DEMO' : 'REAL'}</span>
+        <span class="c">${c.reviews_count} rev · ${c.departures_count} exits · ${c.monthly_points_count} mo</span>
+      </a>`).join("");
+  }).catch(() => { document.getElementById("cos").innerHTML = '<span class="muted">Could not load companies.</span>'; });
+</script>
+</body>
+</html>

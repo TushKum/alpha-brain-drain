@@ -1,0 +1,22 @@
+# =============================================================================
+# Alpha Brain-Drain Terminal — production backend runtime dependencies
+# Pin lower bounds; generate a locked manifest for deploys.
+# =============================================================================
+
+fastapi>=0.110              # ASGI web framework
+uvicorn[standard]>=0.29     # ASGI server
+pydantic>=2.6               # Data modeling / validation (v2)
+pydantic-settings>=2.2      # 12-factor config from env / .env
+
+# --- Persistence ------------------------------------------------------------
+SQLAlchemy[asyncio]>=2.0    # ORM + async engine
+aiosqlite>=0.19            # async SQLite driver (default / dev)
+asyncpg>=0.29              # async PostgreSQL driver (production)
+alembic>=1.13             # schema migrations
+greenlet>=3.0             # required by SQLAlchemy async
+
+# --- Ingestion --------------------------------------------------------------
+python-multipart>=0.0.9    # multipart/form-data (CSV/file upload)
+
+# --- NLP --------------------------------------------------------------------
+textblob>=0.18             # sentiment engine (run at ingest time)
